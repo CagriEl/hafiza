@@ -72,6 +72,20 @@ class AnalizEkibiResource extends Resource
                             ->searchable()
                             ->preload()
                             ->helperText('Bu ekip üyesinin raporlarda görebileceği müdürlükleri seçin.'),
+
+                        Forms\Components\Toggle::make('can_manage_rapor_haftalari')
+                            ->label('Hafta tanımlarını yönetebilir')
+                            ->helperText('Açıkken bu üye Yönetim → Hafta Tanımları ekranından rapor haftalarının tarih aralıklarını belirleyebilir.')
+                            ->default(false)
+                            ->inline(false)
+                            ->columnSpanFull(),
+
+                        Forms\Components\Toggle::make('is_active')
+                            ->label('Hesap aktif')
+                            ->helperText('Ayrılan üyeleri kapatın. Pasif hesap giriş yapamaz ve koordinasyon listelerinde görünmez; geçmiş raporlar durur.')
+                            ->default(true)
+                            ->inline(false)
+                            ->columnSpanFull(),
                     ])
                     ->columns(2),
             ]);
@@ -93,14 +107,52 @@ class AnalizEkibiResource extends Resource
                     ->badge()
                     ->separator(', ')
                     ->toggleable(),
+                Tables\Columns\IconColumn::make('can_manage_rapor_haftalari')
+                    ->label('Hafta Tanımı')
+                    ->boolean()
+                    ->sortable(),
+                Tables\Columns\TextColumn::make('is_active')
+                    ->label('Durum')
+                    ->badge()
+                    ->formatStateUsing(fn ($state): string => filter_var($state, FILTER_VALIDATE_BOOLEAN) || $state === null ? 'Aktif' : 'Pasif')
+                    ->color(fn ($state): string => filter_var($state, FILTER_VALIDATE_BOOLEAN) || $state === null ? 'success' : 'gray')
+                    ->sortable(),
                 Tables\Columns\TextColumn::make('created_at')
                     ->label('Kayıt Tarihi')
                     ->dateTime('d.m.Y H:i')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
+            ->filters([
+                Tables\Filters\TernaryFilter::make('is_active')
+                    ->label('Durum')
+                    ->placeholder('Tümü')
+                    ->trueLabel('Aktif')
+                    ->falseLabel('Pasif')
+                    ->queries(
+                        true: fn (Builder $query) => $query->activeAccount(),
+                        false: fn (Builder $query) => $query->where($query->qualifyColumn('is_active'), false),
+                        blank: fn (Builder $query) => $query,
+                    ),
+            ])
             ->actions([
                 Tables\Actions\EditAction::make(),
+                Tables\Actions\Action::make('pasifeAl')
+                    ->label('Pasife al')
+                    ->icon('heroicon-o-pause-circle')
+                    ->color('warning')
+                    ->requiresConfirmation()
+                    ->modalHeading('Üyeyi pasife al')
+                    ->modalDescription('Hesap giriş yapamaz ve aktif listelerden düşer. Geçmiş kayıtlar silinmez.')
+                    ->visible(fn (User $record): bool => $record->isActiveAccount())
+                    ->action(fn (User $record) => $record->update(['is_active' => false])),
+                Tables\Actions\Action::make('aktiflestir')
+                    ->label('Aktifleştir')
+                    ->icon('heroicon-o-play-circle')
+                    ->color('success')
+                    ->requiresConfirmation()
+                    ->visible(fn (User $record): bool => ! $record->isActiveAccount())
+                    ->action(fn (User $record) => $record->update(['is_active' => true])),
                 Tables\Actions\DeleteAction::make(),
             ])
             ->bulkActions([

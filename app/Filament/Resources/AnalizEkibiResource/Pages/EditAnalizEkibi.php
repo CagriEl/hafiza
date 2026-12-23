@@ -16,6 +16,9 @@ class EditAnalizEkibi extends EditRecord
         $data['role'] = User::ROLE_ANALIZ_EKIBI;
         $data['include_in_performance_charts'] = false;
         $data['vice_mayor_id'] = null;
+        if (array_key_exists('is_active', $data)) {
+            $data['is_active'] = (bool) $data['is_active'];
+        }
 
         return $data;
     }

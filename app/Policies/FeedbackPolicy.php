@@ -86,7 +86,7 @@ class FeedbackPolicy
 
     protected function isControlTeam(User $user): bool
     {
-        return trim((string) ($user->role ?? '')) === User::ROLE_ANALIZ_EKIBI;
+        return $user->isControlTeam();
     }
 
     /**

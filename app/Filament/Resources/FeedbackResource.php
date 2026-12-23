@@ -382,7 +382,7 @@ class FeedbackResource extends Resource
     {
         $user = auth()->user();
 
-        return $user instanceof User && trim((string) $user->role) === User::ROLE_ANALIZ_EKIBI;
+        return $user instanceof User && $user->isControlTeam();
     }
 
     protected static function isClosedFeedback(?Feedback $feedback): bool
