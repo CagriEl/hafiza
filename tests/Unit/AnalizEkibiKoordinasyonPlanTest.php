@@ -27,6 +27,7 @@ class AnalizEkibiKoordinasyonPlanTest extends TestCase
             $table->string('email')->nullable();
             $table->string('password')->nullable();
             $table->string('role')->nullable();
+            $table->boolean('is_active')->default(true);
             $table->timestamps();
         });
 

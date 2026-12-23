@@ -40,7 +40,7 @@ class EditFeedback extends EditRecord
         $isAdmin = ((int) ($user->id ?? 0) === 1)
             || (method_exists($user, 'hasRole') && $user->hasRole('Admin'))
             || mb_strtolower(trim((string) ($user->role ?? ''))) === 'admin';
-        $isControlTeam = trim((string) ($user->role ?? '')) === User::ROLE_ANALIZ_EKIBI;
+        $isControlTeam = $user instanceof User && $user->isControlTeam();
 
         if (! $isAdmin && ! $isControlTeam) {
             // Geri bildirimi açan kullanıcı sadece "Kapatıldı" durumuna çekebilir.

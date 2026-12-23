@@ -15,6 +15,7 @@ class CreateAnalizEkibi extends CreateRecord
         $data['role'] = User::ROLE_ANALIZ_EKIBI;
         $data['include_in_performance_charts'] = false;
         $data['vice_mayor_id'] = null;
+        $data['is_active'] = array_key_exists('is_active', $data) ? (bool) $data['is_active'] : true;
 
         return $data;
     }

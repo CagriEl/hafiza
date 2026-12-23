@@ -426,6 +426,7 @@ class AnalizEkibiKoordinasyonTakibi extends Page implements HasForms
     {
         return User::query()
             ->where('role', User::ROLE_ANALIZ_EKIBI)
+            ->activeAccount()
             ->orderBy('name')
             ->pluck('name', 'id')
             ->all();

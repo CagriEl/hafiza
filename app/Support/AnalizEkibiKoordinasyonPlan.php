@@ -18,6 +18,7 @@ final class AnalizEkibiKoordinasyonPlan
         /** @var Collection<int, User> $users */
         $users = User::query()
             ->where('role', User::ROLE_ANALIZ_EKIBI)
+            ->activeAccount()
             ->orderBy('name')
             ->get(['id', 'name']);
 

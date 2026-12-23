@@ -3,14 +3,17 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Filament\Models\Contracts\FilamentUser;
+use Filament\Panel;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Schema;
 
-class User extends Authenticatable
+class User extends Authenticatable implements FilamentUser
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory, Notifiable;
@@ -38,6 +41,7 @@ class User extends Authenticatable
         'vekalet_mudurluk_user_id',
         'directorate_id',
         'role',
+        'is_active',
         'include_in_performance_charts',
         'can_manage_rapor_haftalari',
     ];
@@ -67,7 +71,48 @@ class User extends Authenticatable
             'vekalet_tam_yetki' => 'boolean',
             'include_in_performance_charts' => 'boolean',
             'can_manage_rapor_haftalari' => 'boolean',
+            'is_active' => 'boolean',
         ];
+    }
+
+    public function canAccessPanel(Panel $panel): bool
+    {
+        return $this->isActiveAccount();
+    }
+
+    /**
+     * Eski kayıtlarda veya test şemalarında kolon yoksa hesap aktif kabul edilir.
+     */
+    public function isActiveAccount(): bool
+    {
+        if (! array_key_exists('is_active', $this->getAttributes())) {
+            return true;
+        }
+
+        $value = $this->getAttributes()['is_active'];
+        if ($value === null) {
+            return true;
+        }
+
+        return filter_var($value, FILTER_VALIDATE_BOOLEAN);
+    }
+
+    /**
+     * @param  Builder<User>  $query
+     * @return Builder<User>
+     */
+    public function scopeActiveAccount(Builder $query): Builder
+    {
+        $table = $query->getModel()->getTable();
+        if (! Schema::hasColumn($table, 'is_active')) {
+            return $query;
+        }
+
+        $column = $query->qualifyColumn('is_active');
+
+        return $query->where(function (Builder $inner) use ($column): void {
+            $inner->where($column, true)->orWhereNull($column);
+        });
     }
 
     public function viceMayor(): \Illuminate\Database\Eloquent\Relations\BelongsTo
@@ -301,7 +346,8 @@ class User extends Authenticatable
 
     public function isControlTeam(): bool
     {
-        return trim((string) $this->role) === self::ROLE_ANALIZ_EKIBI;
+        return trim((string) $this->role) === self::ROLE_ANALIZ_EKIBI
+            && $this->isActiveAccount();
     }
 
     public function canManageRaporHaftalari(): bool

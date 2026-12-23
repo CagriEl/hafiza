@@ -12,6 +12,7 @@ use App\Filament\Widgets\FaaliyetIstatistikGrafik;
 use App\Filament\Widgets\MaliHizmetlerChart;
 use App\Filament\Widgets\MaliHizmetlerDonutChart;
 use App\Filament\Widgets\MudurlukAylikFaaliyetChart;
+use App\Http\Middleware\EnsureActiveAccount;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -80,6 +81,7 @@ class AdminPanelProvider extends PanelProvider
 
             ->authMiddleware([
                 Authenticate::class,
+                EnsureActiveAccount::class,
             ]);
     }
 }

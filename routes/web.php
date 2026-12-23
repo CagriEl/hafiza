@@ -22,6 +22,7 @@ Route::middleware(['web', 'auth'])->group(function () {
 
         $user = Auth::user();
         $allowed = $user instanceof User
+            && $user->isActiveAccount()
             && (
                 $user->canViewReportDataForOwnerId((int) $rapor->user_id)
                 || in_array((int) $rapor->id, CoordinationAccess::incomingAylikFaaliyetIdsForUser((int) $user->id), true)
